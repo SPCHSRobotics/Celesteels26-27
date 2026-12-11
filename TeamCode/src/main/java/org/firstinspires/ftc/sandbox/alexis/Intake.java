@@ -26,16 +26,16 @@ public class Intake {
 
     }
 
-    public void outtakeTTfx(Gamepad gamepad, Telemetry telemetry) {
-
-        if (gamepad.x) {
-            intakeMotor.setPower(-0.5);
-            telemetry.addData("Intake Status", "Backward");
-        } else {
-            intakeMotor.setPower(0);
-            telemetry.addData("Intake Status", "Off");
-        }
-    }
+//    public void outtakeTTfx(Gamepad gamepad, Telemetry telemetry) {
+//
+//        if (gamepad.x) {
+//            intakeMotor.setPower(-0.5);
+//            telemetry.addData("Intake Status", "Backward");
+//        } else {
+//            intakeMotor.setPower(0);
+//            telemetry.addData("Intake Status", "Off");
+//        }
+//    }
 }
 
 

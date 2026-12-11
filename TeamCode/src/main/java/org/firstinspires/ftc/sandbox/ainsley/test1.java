@@ -12,7 +12,6 @@ public class test1 extends OpMode {
     private static final double FRONT_REVERSE_POWER = 0.4;
     private static final double STAIRCASE_REVERSE_POWER = 0.4;
     private static final double TEST_INTAKE_POWER = 0.2; // Temporary individual tests
-    private static final double TEST_INTAKE_POWER = 0.2;
     private static final double SHOOTER_POWER = -1;
 
     private ElapsedTime runtime = new ElapsedTime();

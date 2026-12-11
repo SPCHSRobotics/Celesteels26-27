@@ -30,7 +30,7 @@ public class TeleOpMain extends LinearOpMode {
             driversTT.driveTTfx(gamepad1, telemetry);
             shootersTT.shooterTTfx(gamepad1, telemetry);
             intakersTT.intakeTTfx(gamepad1, telemetry);
-            intakersTT.outtakeTTfx(gamepad1, telemetry);
+//            intakersTT.outtakeTTfx(gamepad1, telemetry);
 
             // Telemetry (will do later)
         }
