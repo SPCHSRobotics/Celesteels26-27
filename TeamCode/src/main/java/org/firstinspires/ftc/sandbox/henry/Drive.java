@@ -119,6 +119,10 @@ public final class Drive {
         return true;
     }
 
+    public void driveForward(double power, Telemetry telemetry) {
+        driveMecanum(power, 0.0, 0.0, telemetry);
+    }
+
     private void driveMecanum(double axial, double lateral, double yaw, Telemetry telemetry) {
         double frontLeft = axial + lateral + yaw;
         double frontRight = axial - lateral - yaw;
