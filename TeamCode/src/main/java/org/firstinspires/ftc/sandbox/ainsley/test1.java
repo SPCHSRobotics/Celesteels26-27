@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+@SuppressWarnings("unused")
 @TeleOp(name="ainsleyTeleOp")
 public class test1 extends OpMode {
     private static final double FRONT_INTAKE_POWER = 0.5;
@@ -14,7 +15,7 @@ public class test1 extends OpMode {
     private static final double TEST_INTAKE_POWER = 0.2; // Temporary individual tests
     private static final double SHOOTER_POWER = -1;
 
-    private ElapsedTime runtime = new ElapsedTime();
+    private final ElapsedTime runtime = new ElapsedTime();
     private DcMotor frontIntakeMotor;
     private DcMotor staircaseIntakeMotor;
     private DcMotor leftShooter;
@@ -55,30 +56,26 @@ public class test1 extends OpMode {
 
     @Override
     public void loop() {
-        double max;
-
-
         double axial   = -gamepad1.left_stick_y;
         double lateral = gamepad1.left_stick_x;
         double yaw     = gamepad1.right_stick_x;
 
 
-        double frontLeftPower  = axial + lateral + yaw;
-        double frontRightPower = axial - lateral - yaw;
-        double backLeftPower   = axial - lateral + yaw;
-        double backRightPower  = axial + lateral - yaw;
+        double rawFrontLeft  = axial + lateral + yaw;
+        double rawFrontRight = axial - lateral - yaw;
+        double rawBackLeft   = axial - lateral + yaw;
+        double rawBackRight  = axial + lateral - yaw;
 
+        double max = Math.max(
+                Math.max(Math.abs(rawFrontLeft), Math.abs(rawFrontRight)),
+                Math.max(Math.abs(rawBackLeft), Math.abs(rawBackRight))
+        );
 
-        max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-        max = Math.max(max, Math.abs(backLeftPower));
-        max = Math.max(max, Math.abs(backRightPower));
-
-        if (max > 1.0) {
-            frontLeftPower  /= max;
-            frontRightPower /= max;
-            backLeftPower   /= max;
-            backRightPower  /= max;
-        }
+        double scale = Math.max(max, 1.0);
+        double frontLeftPower  = rawFrontLeft / scale;
+        double frontRightPower = rawFrontRight / scale;
+        double backLeftPower   = rawBackLeft / scale;
+        double backRightPower  = rawBackRight / scale;
 
 
         frontLeftDrive.setPower(frontLeftPower);
@@ -87,20 +84,28 @@ public class test1 extends OpMode {
         backRightDrive.setPower(backRightPower);
 
 
-        double frontIntakePower = 0;
-        double staircaseIntakePower = 0;
+        double frontIntakePower;
         if (gamepad1.left_bumper) {
             frontIntakePower = -FRONT_REVERSE_POWER;
-            staircaseIntakePower = -STAIRCASE_REVERSE_POWER;
         } else if (gamepad1.right_bumper) {
             frontIntakePower = FRONT_INTAKE_POWER;
-            staircaseIntakePower = STAIRCASE_INTAKE_POWER;
         } else if (gamepad1.x && !gamepad1.y) {
             // TEMPORARY TEST
             frontIntakePower = TEST_INTAKE_POWER;
+        } else {
+            frontIntakePower = 0;
+        }
+
+        double staircaseIntakePower;
+        if (gamepad1.left_bumper) {
+            staircaseIntakePower = -STAIRCASE_REVERSE_POWER;
+        } else if (gamepad1.right_bumper) {
+            staircaseIntakePower = STAIRCASE_INTAKE_POWER;
         } else if (gamepad1.y && !gamepad1.x) {
             // TEMPORARY TEST
             staircaseIntakePower = TEST_INTAKE_POWER;
+        } else {
+            staircaseIntakePower = 0;
         }
         frontIntakeMotor.setPower(frontIntakePower);
         staircaseIntakeMotor.setPower(staircaseIntakePower);
@@ -116,7 +121,7 @@ public class test1 extends OpMode {
         telemetry.addData("Staircase intake commanded power", "%.2f", staircaseIntakePower);
 
         // Show the elapsed game time and wheel power.
-        telemetry.addData("Status", "Run Time: " + runtime.toString());
+        telemetry.addData("Status", "Run Time: " + runtime);
         telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
         telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
         telemetry.update();

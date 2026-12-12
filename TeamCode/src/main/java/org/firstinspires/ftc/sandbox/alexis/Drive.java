@@ -19,7 +19,7 @@ public class Drive {
         frontRightDrive = hardwareMap.get(DcMotor.class, "frontRightDrive");
         backRightDrive = hardwareMap.get(DcMotor.class, "backRightDrive");
 
-        frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
+        frontLeftDrive.setDirection(DcMotor.Direction.FORWARD);
         backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -27,45 +27,25 @@ public class Drive {
 
     // gamepad 1
     public void driveTTfx(Gamepad gamepad, Telemetry telemetry) {
-        double max;
-
         double axial   = -gamepad.left_stick_y;
         double lateral =  -gamepad.left_stick_x * 1.1;
         double yaw     =  gamepad.right_stick_x;
 
-        double frontLeftPower  = axial + lateral + yaw;
-        double frontRightPower = axial - lateral - yaw;
-        double backLeftPower   = axial - lateral + yaw;
-        double backRightPower  = axial + lateral - yaw;
+        double rawFrontLeft  = axial + lateral + yaw;
+        double rawFrontRight = axial - lateral - yaw;
+        double rawBackLeft   = axial - lateral + yaw;
+        double rawBackRight  = axial + lateral - yaw;
 
+        double max = Math.max(
+                Math.max(Math.abs(rawFrontLeft), Math.abs(rawFrontRight)),
+                Math.max(Math.abs(rawBackLeft), Math.abs(rawBackRight))
+        );
 
-        max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-        max = Math.max(max, Math.abs(backLeftPower));
-        max = Math.max(max, Math.abs(backRightPower));
-
-        if (max > 0.30) {
-            frontLeftPower  /= max;
-            frontRightPower /= max;
-            backLeftPower   /= max;
-            backRightPower  /= max;
-        }
-
-        // This is test code:
-        //
-        // Uncomment the following code to test your motor directions.
-        // Each button should make the corresponding motor run FORWARD.
-        //   1) First get all the motors to take to correct positions on the robot
-        //      by adjusting your Robot Configuration if necessary.
-        //   2) Then make sure they run in the correct direction by modifying the
-        //      the setDirection() calls above.
-        // Once the correct motors move in the correct direction re-comment this code.
-
-/*
-            frontLeftPower  = gamepad.x ? 1.0 : 0.0;  // X gamepad
-            backLeftPower   = gamepad.a ? 1.0 : 0.0;  // A gamepad
-            frontRightPower = gamepad.y ? 1.0 : 0.0;  // Y gamepad
-            backRightPower  = gamepad.b ? 1.0 : 0.0;  // B gamepad
-*/
+        double scale = max > 0.30 ? max : 1.0;
+        double frontLeftPower  = rawFrontLeft / scale;
+        double frontRightPower = rawFrontRight / scale;
+        double backLeftPower   = rawBackLeft / scale;
+        double backRightPower  = rawBackRight / scale;
 
         // Send calculated power to wheels
         frontLeftDrive.setPower(frontLeftPower);
@@ -77,5 +57,6 @@ public class Drive {
         telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
         telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
         telemetry.update();
-    }}
+    }
+}
 
