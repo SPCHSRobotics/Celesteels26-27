@@ -9,7 +9,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 /** Robot-centric mecanum drive for the FTC Robotic profile in slot 1. */
 public final class Drive {
-    private static final double RIGHT_STICK_POWER = 0.55;
+    private static final double RIGHT_STICK_POWER = 1.0;
     private static final double MAX_TURN_POWER = 0.50;
     private static final float DEADZONE = 0.10f;
     private static final long CENTER_TIME_NS = 500_000_000L; // Half a second
